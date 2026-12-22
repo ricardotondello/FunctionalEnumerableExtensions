@@ -748,6 +748,43 @@ public class FunctionalEnumerableExtensionsTests
 
         Assert.Equal(expected, result);
     }
+
+    [Fact]
+    public void Stringify_WithStrings_ShouldReturnQuotedElements()
+    {
+        //Arrange
+        var list = new[] { "a", null!, "b" };
+
+        //Act
+        var result = list.Stringify();
+
+        //Assert
+        Assert.Equal("\"a\", \"b\"", result);
+    }
+
+    [Fact]
+    public void Stringify_WithCollectionsOfSimpleValues_ShouldReturnTheirElements()
+    {
+        //Arrange
+        var list = new[]
+        {
+            new
+            {
+                Tags = new[] { "a", null, "b" },
+                Numbers = new List<int> { 1, 2 },
+                Days = new[] { DayOfWeek.Monday },
+                Nested = new[] { new[] { "c" }, new[] { "d", "e" } }
+            }
+        };
+
+        //Act
+        var result = list.Stringify();
+
+        //Assert
+        Assert.Equal(
+            "{ \"Tags\": [\"a\", \"b\"], \"Numbers\": [1, 2], \"Days\": [Monday], \"Nested\": [[\"c\"], [\"d\", \"e\"]] }",
+            result);
+    }
 }
 
 internal record MyClass(string? Name, int Age, DateTime? Dob, IEnumerable<MyClass>? Classes);
