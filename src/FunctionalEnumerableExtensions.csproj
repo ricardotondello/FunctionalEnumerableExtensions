@@ -6,13 +6,19 @@
         <Nullable>enable</Nullable>
         <LangVersion>default</LangVersion>
         <Copyright>Ricardo Tondello</Copyright>
-        <Description>These extensions are designed to enhance memory efficiency and make common operations more convenient. Whether you're converting to lists, arrays, or working with spans, these extensions aim to improve your code's performance and readability.</Description>
+        <Description>Null-safe extension methods for IEnumerable&lt;T&gt; in C#. Convert to a list, array, hash set or span without needless copies, and filter, split, sort, join and iterate sequences with less code.</Description>
         <RepositoryUrl>https://github.com/ricardotondello/FunctionalEnumerableExtensions</RepositoryUrl>
         <Title>FunctionalEnumerableExtensions</Title>
         <PackageReadmeFile>NuGet.md</PackageReadmeFile>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <Authors>Ricardo Tondello</Authors>
         <PackageIcon>rt.png</PackageIcon>
+        <PackageProjectUrl>https://github.com/ricardotondello/FunctionalEnumerableExtensions</PackageProjectUrl>
+        <PackageTags>ienumerable;enumerable;extensions;extension-methods;linq;collections;null-safety;functional</PackageTags>
+
+        <!-- Ship the XML documentation so that IntelliSense shows it -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
         <RootNamespace>FunctionalEnumerableExtensions</RootNamespace>
         <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
 

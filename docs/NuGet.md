@@ -1,17 +1,17 @@
-
 # FunctionalEnumerableExtensions 🌟
 
-`FunctionalEnumerableExtensions` is a C# class library that provides a set of extension methods for working with enumerable collections.
-These extensions are designed to enhance memory efficiency and make common operations more convenient.
-Whether you're converting to lists, arrays, or working with spans, these extensions aim to improve your code's performance and readability.
+`FunctionalEnumerableExtensions` is a C# library with extension methods for `IEnumerable<T>`.
+They avoid needless copies when you need a list, array, hash set or span, and make common operations shorter.
+
+All methods accept a null sequence and treat it as an empty one, so you do not need to check for null first.
 
 ## Installation 🚀
 
-To easily integrate the FunctionalEnumerableExtensions library into your project, you can use NuGet Package Manager.
-NuGet is a package manager for .NET that simplifies the process of adding, removing,
-and updating libraries in your applications.
+```shell
+dotnet add package FunctionalEnumerableExtensions
+```
 
-After that import the `FunctionalEnumerableExtensions` namespace in your code files where you want to use the provided extension methods:
+Then import the namespace:
 
 ```csharp
 using FunctionalEnumerableExtensions;
@@ -19,9 +19,15 @@ using FunctionalEnumerableExtensions;
 
 ## Available Extension Methods 🛠️
 
+The `Stringify` and `OrderBy` examples use this type:
+
+```csharp
+public record Person(string Name, int Age);
+```
+
 ### `EnsureList`
 
-Prevent memory allocation when converting to a list using LINQ's `.ToList()`.
+Returns the sequence as a `List<T>`. Unlike LINQ's `.ToList()`, it does not make a copy when the sequence already is a list: it returns the same instance.
 
 **Usage:**
 ```csharp
@@ -30,36 +36,36 @@ List<int> myList = myEnumerable.EnsureList();
 
 ### `EnsureArray`
 
-Prevent memory allocation when converting to an array using LINQ's `.ToArray()`.
+Returns the sequence as an array. Unlike LINQ's `.ToArray()`, it does not make a copy when the sequence already is an array: it returns the same instance.
 
 **Usage:**
 ```csharp
-T[] myArray = myEnumerable.EnsureArray();
+int[] myArray = myEnumerable.EnsureArray();
 ```
 
 ### `AsSpan`
 
-**Warning: DO NOT use Span if you would change the list while looping into it, it can cause exceptions.**
+Returns a `Span<T>` over the elements.
 
-Convert the enumerable collection to a Span, suitable for in-place data processing.
+**Warning:** only arrays are wrapped directly, so that writing to the span changes the array. Any other sequence, including a `List<T>`, is copied first, and writes to the span do not reach it.
 
 **Usage:**
 ```csharp
-Span<T> mySpan = myEnumerable.AsSpan();
+Span<int> mySpan = myEnumerable.AsSpan();
 ```
 
 ### `EnsureHashSet`
 
-Prevent memory allocation by casting an IEnumerable to a HashSet<T> if it's already of that type, otherwise create a new HashSet<T>.
+Returns the sequence as a `HashSet<T>`, without duplicates. It returns the same instance when the sequence already is a hash set.
 
 **Usage:**
 ```csharp
-HashSet<T> myHashSet = myEnumerable.EnsureHashSet();
+HashSet<int> myHashSet = myEnumerable.EnsureHashSet();
 ```
 
 ### `CollectNonNulls`
 
-Filter out non-null items from the input IEnumerable<T>.
+Removes the null elements from the sequence.
 
 **Usage:**
 ```csharp
@@ -68,7 +74,7 @@ var myFilteredList = myEnumerable.CollectNonNulls();
 
 ### `EnsureEnumerable`
 
-Prevent the enumerable to be null.
+Returns an empty sequence when the source is null, otherwise the source itself.
 
 **Usage:**
 ```csharp
@@ -77,71 +83,92 @@ var myNotNullEnumerable = myEnumerable.EnsureEnumerable();
 
 ### `SplitBy`
 
-Splits the list according to the predicate.
+Splits the sequence in two: the elements that match the predicate and the ones that do not. The source is enumerated once.
 
 **Usage:**
 ```csharp
-var (desiredItems, remainingItems) = enumerable.SplitBy(customer => customer.LoyaltyTimeInYears > 20);
+var (desiredItems, remainingItems) = customers.SplitBy(customer => customer.LoyaltyTimeInYears > 20);
 ```
 
 ### `IsNullOrEmpty`
 
-Checks if the list is null or empty
+Checks whether the sequence is null or has no elements.
 
 **Usage:**
 ```csharp
-var result = enumerable.IsNullOrEmpty();
+var result = myEnumerable.IsNullOrEmpty();
 ```
 
 ### `WhereIf`
 
-Introduces optional filtering, applying a predicate only if a specified condition holds true.
+Applies the filter only when the condition is true. Otherwise, it returns the sequence unfiltered.
 
 **Usage:**
 ```csharp
-var result = enumerable.WhereIf(YourBooleanCondition(), w => w > 0);
+var result = myEnumerable.WhereIf(onlyPositive, number => number > 0);
+```
+
+### `Each`
+
+Executes an action for each element.
+
+**Usage:**
+```csharp
+myEnumerable.Each(item => Console.WriteLine(item));
 ```
 
 ### `Stringify`
 
-Converts a collection of non-null objects to a string by concatenating their properties recursively, separated by commas.
+Converts the objects to text similar to JSON, with their public properties. Null elements are skipped.
+
+Use it for logging and debugging. The output is not valid JSON in all cases: for example, text is not escaped.
 
 **Usage:**
 ```csharp
-var result = enumerable.Stringify();
+var result = new[] { new Person("Ann", 30) }.Stringify(); // { "Name": "Ann", "Age": 30 }
 ```
 
 ### `EnumerateWithIndex`
 
-Enumerate an IEnumerable source and getting the Index and the Item returned in a ValueTuple.
+Returns each element together with its zero-based index.
 
-**Usage**
+**Usage:**
 ```csharp
-var result = enumerable.EnumerateWithIndex();
+foreach (var (index, item) in myEnumerable.EnumerateWithIndex())
+{
+    Console.WriteLine($"{index}: {item}");
+}
 ```
 
 ### `JoinString`
 
-Chainable method that joins the separator string with the items of your Enumerable.
+Joins the elements that are not null into one string. The default separator is a comma.
 
-**Usage**
+**Usage:**
 ```csharp
-var result = list.Select(s => s.Name).JoinString();
+var result = people.Select(person => person.Name).JoinString(", ");
 ```
 
 ### `OrderBy` and `OrderByDescending` with a delegate comparer
 
-Sorts the elements of a sequence in ascending/descending order by using a specified comparer.
+Sorts the elements in ascending or descending order with a comparison function, so you do not need to write an `IComparer<T>`.
 
-**Usage**
+**Usage:**
 ```csharp
-record Customer(string Name, int Age);
-
-//Order by name then by age
-//user OrderByDescending to order descendingly
-var result = values.OrderBy(x => (x.Name, x.Age), (a, b) =>
-        {
-            var nameComparison = string.Compare(a.Name, b.Name, StringComparison.Ordinal);
-            return nameComparison != 0 ? nameComparison : a.Age.CompareTo(b.Age);
-        });
+// Order by name, then by age. Use OrderByDescending for the reverse order.
+var result = people.OrderBy(person => (person.Name, person.Age), (a, b) =>
+{
+    var nameComparison = string.Compare(a.Name, b.Name, StringComparison.Ordinal);
+    return nameComparison != 0 ? nameComparison : a.Age.CompareTo(b.Age);
+});
 ```
+
+## Compatibility 🧩
+
+The package targets .NET Standard 2.1, so it works with .NET Core 3.0 and later, including all current .NET versions. It has no runtime dependencies.
+
+The extension methods are written with the C# 14 `extension` block syntax. The compiler still emits regular extension methods, so you can call them from projects that use an older C# version. Only building this repository requires the .NET 10 SDK or later.
+
+## Feedback 💬
+
+The source code is on [GitHub](https://github.com/ricardotondello/FunctionalEnumerableExtensions). Found a bug or have an idea? Please [open an issue](https://github.com/ricardotondello/FunctionalEnumerableExtensions/issues).
