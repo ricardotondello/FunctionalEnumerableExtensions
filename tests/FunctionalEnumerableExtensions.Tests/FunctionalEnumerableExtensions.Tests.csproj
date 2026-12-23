@@ -27,7 +27,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\src\FunctionalEnumerableExtensions.csproj" />
+      <ProjectReference Include="..\..\src\FunctionalEnumerableExtensions\FunctionalEnumerableExtensions.csproj" />
     </ItemGroup>
 
 </Project>

@@ -1,8 +1,8 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/FunctionalEnumerableExtensions.csproj" />
+    <Project Path="src/FunctionalEnumerableExtensions/FunctionalEnumerableExtensions.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/FunctionalEnumerableExtensionsTests/FunctionalEnumerableExtensionsTests.csproj" />
+    <Project Path="tests/FunctionalEnumerableExtensions.Tests/FunctionalEnumerableExtensions.Tests.csproj" />
   </Folder>
 </Solution>
