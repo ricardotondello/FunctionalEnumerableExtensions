@@ -1,4 +1,4 @@
-namespace FunctionalEnumerableExtensionsTests;
+namespace FunctionalEnumerableExtensions.Tests;
 
 public class FunctionalEnumerableExtensionsTests
 {

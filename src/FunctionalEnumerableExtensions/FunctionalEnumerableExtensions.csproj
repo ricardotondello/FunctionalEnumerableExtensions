@@ -4,7 +4,7 @@
         <TargetFramework>netstandard2.1</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <LangVersion>default</LangVersion>
+        <LangVersion>14.0</LangVersion>
         <Copyright>Ricardo Tondello</Copyright>
         <Description>Null-safe extension methods for IEnumerable&lt;T&gt; in C#. Convert to a list, array, hash set or span without needless copies, and filter, split, sort, join and iterate sequences with less code.</Description>
         <RepositoryUrl>https://github.com/ricardotondello/FunctionalEnumerableExtensions</RepositoryUrl>
@@ -34,8 +34,8 @@
         <IncludeSource>true</IncludeSource>
     </PropertyGroup>
     <ItemGroup>
-        <None Include="..\docs\NuGet.md" Pack="true" PackagePath="\"/>
-        <None Include="..\LICENSE" Pack="true" PackagePath="LICENSE"/>
+        <None Include="..\..\docs\NuGet.md" Pack="true" PackagePath="\"/>
+        <None Include="..\..\LICENSE" Pack="true" PackagePath="LICENSE"/>
         <None Include="rt.png" Pack="true" PackagePath=""/>
     </ItemGroup>
 
